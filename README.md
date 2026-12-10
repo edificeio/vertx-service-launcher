@@ -62,13 +62,13 @@ Add the dependency to your `pom.xml`:
 </dependency>
 ```
 
-**Note:** You need to configure the ODE repository in your `pom.xml`:
+**Note:** You need to configure the Edifice repository in your `pom.xml`:
 
 ```xml
 <repositories>
     <repository>
         <id>ode</id>
-        <name>ODE Repository</name>
+        <name>Edifice Repository</name>
         <url>https://maven.opendigitaleducation.com/nexus/content/groups/public</url>
     </repository>
 </repositories>
