@@ -85,7 +85,7 @@ docker pull opendigitaleducation/vertx-service-launcher:latest
 Or for a specific version:
 
 ```bash
-docker pull opendigitaleducation/vertx-service-launcher:3.1-SNAPSHOT
+docker pull opendigitaleducation/vertx-service-launcher:3.3.1
 ```
 
 ## Building
@@ -135,7 +135,7 @@ This script:
 
 ### Manual Docker Build
 
-Build locally without pushing:
+Build locally without pushing. `JAVA_FLAVOUR` is required: it selects the base image `eclipse-temurin:8-<flavour>-focal` (`jre`, or `jdk` as in `build-image.sh`).
 
 ```bash
 # Get the version
@@ -144,6 +144,7 @@ JAR_FILE="vertx-service-launcher-$VERSION-fat.jar"
 
 # Build the image
 docker build -t opendigitaleducation/vertx-service-launcher:$VERSION \
+  --build-arg JAVA_FLAVOUR=jre \
   --build-arg JAR_FILE="$JAR_FILE" \
   -f Dockerfile .
 ```
@@ -170,6 +171,7 @@ mvn clean install -DskipMavenDockerBuild=true
 
 ```bash
 docker run -v /path/to/springboard:/srv/springboard \
+  -v /path/to/entcore.json:/opt/conf/entcore.json \
   -e LOG_LEVEL=INFO \
   -e VERTX_LOG_LEVEL=INFO \
   opendigitaleducation/vertx-service-launcher:latest
@@ -188,10 +190,12 @@ docker run -v /path/to/export:/export \
 ### Using Java
 
 ```bash
-java -jar target/vertx-service-launcher-3.1-SNAPSHOT-fat.jar \
-  run com.opendigitaleducation.launcher.VertxServiceLauncher \
+java -jar target/vertx-service-launcher-3.3.1-fat.jar \
+  -Dvertx.services.path=/path/to/springboard/mods \
   -conf config.json
 ```
+
+The jar's `Main-Class` is `VertxWithPreConfigLauncher` and its `Main-Verticle` is `VertxServiceLauncher`: there is no need to pass `run <verticle>`. This is the command `entrypoint.sh` runs in the image (with `-cluster` when `MODE=cluster`).
 
 ## Configuration
 
@@ -204,6 +208,12 @@ java -jar target/vertx-service-launcher-3.1-SNAPSHOT-fat.jar \
 - `ACCESS_LOG_LEVEL` (default: `FINEST`) - Access log level
 - `EXPORT_CONF_TEMPLATE` (default: `false`) - Enable export mode
 - `EXPORT_CONF_TEMPLATE_PATH` - Path for exported templates (required in export mode)
+- `VERTX_CONF_PATH` (default: `/opt/conf/entcore.json`) - Vert.x configuration file passed with `-conf`
+- `MODE` - `cluster` to start Vert.x in cluster mode (Zookeeper, `/srv/springboard/conf/zookeeper.json`)
+- `ENABLE_REMOTE_DEBUG` (default: `false`) - Open a JDWP debug port on 5000
+- `DEBUG_SUSPEND` (default: `n`) - `y` to wait for the debugger before starting
+- `VERTX_EXTRA_PARAMS` - Extra arguments appended to the launcher command line
+- `JAVA_TOOL_OPTIONS` - Extra JVM options
 
 ## Features
 
